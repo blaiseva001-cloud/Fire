@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>protocol/ — signals from the edge of tech</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d14;
+  --bg-elevated:#10141e;
+  --surface:#141a27;
+  --surface-2:#1a2133;
+  --border:#232b40;
+  --border-soft:#1c2334;
+  --text:#e9ecf4;
+  --text-dim:#8b93ab;
+  --text-faint:#5c6484;
+  --accent:#6f66ff;
+  --accent-soft:#6f66ff22;
+  --accent-2:#ffb238;
+  --success:#3ddc97;
+  --danger:#ff5c7a;
+  --mono:'JetBrains Mono', monospace;
+  --display:'Space Grotesk', sans-serif;
+  --body:'Inter', sans-serif;
+  --radius:14px;
+  --radius-sm:8px;
+  --maxw:1280px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit}
+::selection{background:var(--accent);color:#fff}
+
+/* focus visibility */
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible{
+  outline:2px solid var(--accent-2);
+  outline-offset:2px;
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+}
+
+.container{
+  max-width:var(--maxw);
+  margin:0 auto;
+  padding:0 clamp(16px, 4vw, 48px);
+}
+
+/* ============ NAVBAR ============ */
+.nav{
+  position:sticky; top:0; z-index:100;
+  background:rgba(10,13,20,.85);
+  backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--border-soft);
+}
+.nav-inner{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px clamp(16px,4vw,48px);
+  max-width:var(--maxw); margin:0 auto;
+  gap:16px;
+}
+.logo{
+  font-family:var(--display); font-weight:700; font-size:20px;
+  display:flex; align-items:center; gap:8px; letter-spacing:-.02em;
+}
+.logo .dot{color:var(--accent); font-family:var(--mono);}
+.logo-status{
+  font-family:var(--mono); font-size:10px; color:var(--success);
+  border:1px solid #3ddc9744; background:#3ddc9711; padding:2px 8px; border-radius:20px;
+  display:flex; align-items:center; gap:5px; text-transform:uppercase; letter-spacing:.08em;
+}
+.logo-status .pulse{width:6px;height:6px;border-radius:50%;background:var(--success);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #3ddc9755}50%{opacity:.6}}
+
+.nav-links{display:flex; gap:28px; font-size:14px; color:var(--text-dim); font-weight:500;}
+.nav-links a{transition:color .15s}
+.nav-links a:hover, .nav-links a.active{color:var(--text)}
+
+.nav-actions{display:flex; align-items:center; gap:10px;}
+.btn{
+  font-size:14px; font-weight:600; padding:9px 18px; border-radius:8px; border:1px solid transparent;
+  transition:transform .12s ease, background .15s, border-color .15s, opacity .15s;
+  white-space:nowrap;
+}
+.btn:active{transform:scale(.96)}
+.btn-primary{background:var(--accent); color:#fff;}
+.btn-primary:hover{background:#7d75ff}
+.btn-ghost{background:transparent; color:var(--text); border-color:var(--border);}
+.btn-ghost:hover{border-color:var(--text-dim)}
+.btn-sm{padding:6px 12px; font-size:12.5px;}
+.btn-danger{background:transparent; color:var(--danger); border-color:#ff5c7a44;}
+.btn-danger:hover{background:#ff5c7a15}
+.btn:disabled{opacity:.4; cursor:not-allowed}
+
+.hamburger{display:none; flex-direction:column; gap:4px; background:none; border:none; padding:6px;}
+.hamburger span{width:22px; height:2px; background:var(--text); border-radius:2px;}
+
+.user-chip{
+  display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border);
+  padding:6px 12px 6px 6px; border-radius:30px; font-size:13px; font-weight:600; position:relative;
+}
+.avatar{
+  width:26px; height:26px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#a89bff);
+  display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff;
+}
+.dropdown{
+  position:absolute; top:calc(100% + 8px); right:0; background:var(--surface-2); border:1px solid var(--border);
+  border-radius:10px; min-width:190px; padding:6px; display:none; flex-direction:column; box-shadow:0 12px 30px #00000066;
+}
+.dropdown.open{display:flex}
+.dropdown a, .dropdown button{
+  padding:9px 10px; border-radius:7px; font-size:13.5px; text-align:left; background:none; border:none; color:var(--text);
+  display:flex; align-items:center; gap:8px; width:100%;
+}
+.dropdown a:hover, .dropdown button:hover{background:var(--surface)}
+.dropdown hr{border:none; border-top:1px solid var(--border); margin:4px 2px;}
+
+/* ============ TICKER (signature element) ============ */
+.ticker-wrap{
+  border-bottom:1px solid var(--border-soft); background:#070910;
+  font-family:var(--mono); font-size:12px; color:var(--text-faint);
+  overflow:hidden; position:relative; height:30px; display:flex; align-items:center;
+}
+.ticker-label{
+  flex:0 0 auto; padding:0 12px; height:100%; display:flex; align-items:center; gap:6px;
+  background:#0a0d14; border-right:1px solid var(--border-soft); color:var(--accent-2); z-index:2; font-size:11px; letter-spacing:.05em;
+}
+.ticker-track{display:flex; white-space:nowrap; animation:ticker-scroll 26s linear infinite; padding-left:16px;}
+.ticker-wrap:hover .ticker-track{animation-play-state:paused}
+.ticker-track span{padding-right:40px; display:inline-flex; gap:8px; align-items:center;}
+.t-ok{color:var(--success)}
+.t-post{color:var(--accent-2)}
+@keyframes ticker-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============ HERO ============ */
+.hero{
+  padding:clamp(48px,8vw,96px) 0 clamp(32px,5vw,56px);
+  position:relative;
+}
+.hero-grid{
+  display:grid; grid-template-columns:1.3fr .9fr; gap:clamp(24px,5vw,64px); align-items:center;
+}
+.eyebrow{
+  font-family:var(--mono); font-size:12px; text-transform:uppercase; letter-spacing:.12em; color:var(--accent-2);
+  display:flex; align-items:center; gap:10px; margin-bottom:18px;
+}
+.eyebrow::before{content:'';width:20px;height:1px;background:var(--accent-2);}
+.hero h1{
+  font-family:var(--display); font-weight:700; letter-spacing:-.03em;
+  font-size:clamp(34px, 5.4vw, 74px); line-height:1.03; margin-bottom:20px;
+}
+.hero h1 em{font-style:normal; color:var(--accent);}
+.hero p.lede{
+  font-size:clamp(15px,1.4vw,18px); color:var(--text-dim); max-width:52ch; margin-bottom:28px;
+}
+.hero-cta{display:flex; gap:12px; flex-wrap:wrap;}
+.hero-stats{display:flex; gap:clamp(20px,3vw,36px); margin-top:40px; flex-wrap:wrap;}
+.hstat b{font-family:var(--display); font-size:clamp(20px,2.4vw,30px); display:block;}
+.hstat span{font-size:12px; color:var(--text-dim); font-family:var(--mono); text-transform:uppercase; letter-spacing:.06em;}
+
+.hero-console{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  font-family:var(--mono); font-size:12.5px; overflow:hidden; box-shadow:0 20px 60px #00000055;
+}
+.console-bar{
+  display:flex; align-items:center; gap:6px; padding:10px 14px; border-bottom:1px solid var(--border-soft); background:var(--bg-elevated);
+}
+.console-bar .dotc{width:10px;height:10px;border-radius:50%;}
+.console-bar span.title{margin-left:10px; color:var(--text-dim); font-size:11.5px;}
+#consoleLog{padding:14px; height:220px; overflow-y:auto; display:flex; flex-direction:column; gap:6px;}
+#consoleLog .line{color:var(--text-dim); display:flex; gap:8px;}
+#consoleLog .line .ts{color:var(--text-faint); flex:0 0 auto;}
+#consoleLog .line.ok .code{color:var(--success)}
+#consoleLog .line.new .code{color:var(--accent-2)}
+
+/* ============ FEED ============ */
+.section{padding:clamp(32px,5vw,56px) 0;}
+.section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:28px; gap:16px; flex-wrap:wrap;}
+.section-head h2{font-family:var(--display); font-size:clamp(22px,3vw,32px); letter-spacing:-.02em;}
+.filters{display:flex; gap:8px; flex-wrap:wrap;}
+.chip{
+  font-family:var(--mono); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em;
+  border:1px solid var(--border); padding:6px 13px; border-radius:20px; color:var(--text-dim); transition:.15s;
+}
+.chip.active, .chip:hover{border-color:var(--accent); color:var(--accent); background:var(--accent-soft);}
+
+.feed-grid{
+  display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:22px;
+}
+.card{
+  background:var(--surface); border:1px solid var(--border); border-radius:var(--radius);
+  overflow:hidden; display:flex; flex-direction:column; transition:transform .18s, border-color .18s, box-shadow .18s;
+}
+.card:hover{transform:translateY(-4px); border-color:#2e3854; box-shadow:0 16px 40px #00000044;}
+.card-img{aspect-ratio:16/10; overflow:hidden; position:relative; background:var(--bg-elevated);}
+.card-img img{width:100%; height:100%; object-fit:cover; transition:transform .4s;}
+.card:hover .card-img img{transform:scale(1.05)}
+.card-tag{
+  position:absolute; top:10px; left:10px; font-family:var(--mono); font-size:10.5px; text-transform:uppercase;
+  letter-spacing:.06em; background:#0a0d14cc; backdrop-filter:blur(4px); color:var(--accent-2); padding:4px 9px; border-radius:6px;
+  border:1px solid #ffb23833;
+}
+.card-body{padding:18px 18px 16px; display:flex; flex-direction:column; gap:10px; flex:1;}
+.card-meta{font-family:var(--mono); font-size:11px; color:var(--text-faint); display:flex; gap:10px;}
+.card h3{font-family:var(--display); font-size:18.5px; line-height:1.25; letter-spacing:-.01em;}
+.card p{font-size:13.8px; color:var(--text-dim); flex:1;}
+.card-foot{display:flex; align-items:center; justify-content:space-between; padding-top:8px; border-top:1px solid var(--border-soft); margin-top:4px;}
+.icon-btn{
+  display:flex; align-items:center; gap:6px; background:none; border:none; color:var(--text-dim); font-size:12.5px; font-weight:600;
+  padding:6px 8px; border-radius:6px; transition:.15s;
+}
+.icon-btn:hover{background:var(--surface-2); color:var(--text);}
+.icon-btn.liked{color:var(--danger)}
+.icon-btn svg{width:16px;height:16px;}
+.card-actions{display:flex; gap:2px;}
+
+/* ============ POST DETAIL ============ */
+.post-view{max-width:760px; margin:0 auto; padding:clamp(24px,5vw,40px) clamp(16px,4vw,0px);}
+.back-link{display:inline-flex; align-items:center; gap:6px; font-family:var(--mono); font-size:12.5px; color:var(--text-dim); margin-bottom:24px;}
+.back-link:hover{color:var(--accent-2)}
+.post-hero-img{border-radius:var(--radius); overflow:hidden; margin-bottom:28px; aspect-ratio:16/8;}
+.post-hero-img img{width:100%; height:100%; object-fit:cover;}
+.post-view h1{font-family:var(--display); font-size:clamp(28px,4vw,44px); line-height:1.08; letter-spacing:-.02em; margin-bottom:16px;}
+.post-meta-row{display:flex; align-items:center; gap:14px; font-size:13px; color:var(--text-dim); margin-bottom:28px; flex-wrap:wrap;}
+.post-meta-row .divider{width:3px;height:3px;border-radius:50%;background:var(--text-faint);}
+.post-body p{font-size:16px; color:#c7cce0; margin-bottom:18px; line-height:1.75;}
+.post-actions-bar{
+  display:flex; gap:10px; padding:18px 0; border-top:1px solid var(--border-soft); border-bottom:1px solid var(--border-soft); margin:28px 0 36px;
+}
+.pab-btn{
+  display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--border); padding:9px 16px; border-radius:30px; font-size:13.5px; font-weight:600; position:relative;
+}
+.pab-btn:hover{border-color:var(--text-dim)}
+.pab-btn.liked{color:var(--danger); border-color:#ff5c7a55; background:#ff5c7a11;}
+
+.share-pop{
+  position:absolute; top:calc(100% + 8px); left:0; background:var(--surface-2); border:1px solid var(--border); border-radius:10px;
+  padding:8px; display:none; flex-direction:column; min-width:170px; box-shadow:0 12px 30px #00000066; z-index:5;
+}
+.share-pop.open{display:flex}
+.share-pop button{background:none;border:none;color:var(--text);font-size:13px;padding:8px 10px;border-radius:7px;text-align:left;display:flex;gap:8px;align-items:center;}
+.share-pop button:hover{background:var(--surface)}
+
+.comments-block h3{font-family:var(--display); font-size:19px; margin-bottom:18px;}
+.comment-form{display:flex; gap:12px; margin-bottom:26px; align-items:flex-start;}
+.comment-form textarea{
+  flex:1; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px 14px; color:var(--text);
+  font-size:14px; resize:vertical; min-height:46px;
+}
+.comment-locked{
+  background:var(--surface); border:1px dashed var(--border); border-radius:12px; padding:22px; text-align:center; color:var(--text-dim); font-size:14px; margin-bottom:26px;
+}
+.comment-locked a{color:var(--accent-2); font-weight:600;}
+.comment{display:flex; gap:12px; margin-bottom:20px;}
+.comment .avatar{flex:0 0 auto;}
+.comment-content{flex:1;}
+.comment-head{display:flex; align-items:center; gap:8px; font-size:13.5px; margin-bottom:3px;}
+.comment-head b{font-weight:700;}
+.comment-head span{color:var(--text-faint); font-size:11.5px; font-family:var(--mono);}
+.comment-content p{font-size:14px; color:#c7cce0;}
+.comment-del{font-size:11px; color:var(--text-faint); margin-left:auto;}
+.comment-del:hover{color:var(--danger)}
+
+/* ============ AUTH MODAL ============ */
+.overlay{
+  position:fixed; inset:0; background:#04050ad0; backdrop-filter:blur(4px); z-index:200;
+  display:none; align-items:center; justify-content:center; padding:20px;
+}
+.overlay.open{display:flex}
+.modal{
+  background:var(--surface); border:1px solid var(--border); border-radius:16px; width:100%; max-width:400px;
+  padding:32px 28px; position:relative; animation:pop .18s ease;
+}
+@keyframes pop{from{opacity:0; transform:translateY(8px) scale(.98)}to{opacity:1; transform:translateY(0) scale(1)}}
+.modal-close{position:absolute; top:16px; right:16px; background:none; border:none; color:var(--text-dim); font-size:20px; line-height:1;}
+.modal h2{font-family:var(--display); font-size:24px; margin-bottom:6px;}
+.modal .sub{color:var(--text-dim); font-size:13.5px; margin-bottom:24px;}
+.field{margin-bottom:16px;}
+.field label{font-size:12.5px; color:var(--text-dim); display:block; margin-bottom:6px; font-weight:600;}
+.field input, .field textarea, .field select{
+  width:100%; background:var(--bg-elevated); border:1px solid var(--border); border-radius:8px; padding:11px 13px; color:var(--text); font-size:14px;
+}
+.field input:focus, .field textarea:focus{border-color:var(--accent)}
+.form-err{background:#ff5c7a15; border:1px solid #ff5c7a44; color:#ff9daf; font-size:13px; padding:10px 12px; border-radius:8px; margin-bottom:16px; display:none;}
+.form-err.show{display:block}
+.modal-foot{text-align:center; font-size:13.5px; color:var(--text-dim); margin-top:18px;}
+.modal-foot a{color:var(--accent-2); font-weight:600;}
+.demo-box{
+  margin-top:18px; background:var(--bg-elevated); border:1px solid var(--border-soft); border-radius:8px; padding:12px 14px;
+  font-family:var(--mono); font-size:11.5px; color:var(--text-faint); line-height:1.7;
+}
+.demo-box b{color:var(--accent-2)}
+
+/* toast */
+#toast{
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--surface-2); border:1px solid var(--border);
+  padding:12px 20px; border-radius:10px; font-size:13.5px; box-shadow:0 10px 30px #00000066; z-index:400; opacity:0; pointer-events:none; transition:.25s;
+  display:flex; align-items:center; gap:8px;
+}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+#toast .dotok{width:7px;height:7px;border-radius:50%;background:var(--success)}
+
+/* ============ ADMIN ============ */
+.admin-wrap{display:grid; grid-template-columns:230px 1fr; min-height:calc(100vh - 96px);}
+.admin-side{border-right:1px solid var(--border-soft); padding:24px 14px; background:var(--bg-elevated);}
+.admin-side-title{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--text-faint); padding:0 10px 12px;}
+.admin-nav button{
+  width:100%; text-align:left; background:none; border:none; color:var(--text-dim); font-size:14px; font-weight:500;
+  padding:11px 12px; border-radius:8px; display:flex; align-items:center; gap:10px; margin-bottom:2px;
+}
+.admin-nav button.active{background:var(--accent-soft); color:var(--accent); font-weight:700;}
+.admin-nav button:hover{color:var(--text)}
+.admin-main{padding:clamp(20px,3vw,36px);}
+.admin-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px;}
+.admin-head h2{font-family:var(--display); font-size:26px;}
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:32px;}
+.stat-card{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px;}
+.stat-card .lab{font-family:var(--mono); font-size:11px; text-transform:uppercase; color:var(--text-faint); letter-spacing:.05em; margin-bottom:8px;}
+.stat-card b{font-family:var(--display); font-size:28px;}
+.stat-card .delta{font-size:12px; color:var(--success); margin-left:8px;}
+
+.table-wrap{background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; overflow-x:auto;}
+table{width:100%; border-collapse:collapse; min-width:560px;}
+th{
+  text-align:left; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-faint);
+  padding:14px 16px; border-bottom:1px solid var(--border); background:var(--bg-elevated); white-space:nowrap;
+}
+td{padding:13px 16px; border-bottom:1px solid var(--border-soft); font-size:13.8px; vertical-align:middle;}
+tr:last-child td{border-bottom:none}
+.row-thumb{width:44px;height:32px;border-radius:6px;object-fit:cover;}
+.pill{font-family:var(--mono); font-size:10.5px; padding:3px 9px; border-radius:20px; text-transform:uppercase;}
+.pill.admin{background:#ffb23822; color:var(--accent-2); border:1px solid #ffb23844;}
+.pill.user{background:#6f66ff22; color:var(--accent); border:1px solid #6f66ff44;}
+.row-actions{display:flex; gap:6px;}
+.td-truncate{max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+
+.empty-state{padding:60px 20px; text-align:center; color:var(--text-dim);}
+.empty-state .big{font-size:38px; margin-bottom:10px;}
+
+/* post form modal wider */
+.modal.wide{max-width:560px;}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:0 14px;}
+
+footer{border-top:1px solid var(--border-soft); padding:32px 0; margin-top:40px;}
+.foot-inner{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; font-size:12.5px; color:var(--text-faint); font-family:var(--mono);}
+
+.hidden{display:none !important;}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;}
+  .admin-wrap{grid-template-columns:1fr;}
+  .admin-side{border-right:none; border-bottom:1px solid var(--border-soft); display:flex; padding:12px;}
+  .admin-nav{display:flex; overflow-x:auto; gap:4px; width:100%;}
+  .admin-side-title{display:none;}
+  .admin-nav button{white-space:nowrap; margin-bottom:0;}
+}
+@media (max-width:760px){
+  .nav-links{display:none;}
+  .hamburger{display:flex;}
+}
+@media (max-width:520px){
+  .hero-stats{gap:22px;}
+  .feed-grid{grid-template-columns:1fr;}
+  .grid2{grid-template-columns:1fr;}
+  .comment-form{flex-direction:column;}
+  .post-actions-bar{flex-wrap:wrap;}
+}
+@media (max-width:340px){
+  .nav-actions .btn span.txt{display:none;}
+  .logo-status{display:none;}
+}
+/* Billboard / huge screens */
+@media (min-width:1800px){
+  :root{--maxw:1520px;}
+  body{font-size:17px;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Menu"><span></span><span></span><span></span></button>
+      <a href="#" class="logo" onclick="Router.home();return false;">protocol<span class="dot">/</span></a>
+      <span class="logo-status"><span class="pulse"></span>api live</span>
+    </div>
+    <div class="nav-links" id="navLinks">
+      <a href="#" class="active" onclick="Router.home();return false;">Feed</a>
+      <a href="#" onclick="Router.filter('AI');return false;">AI</a>
+      <a href="#" onclick="Router.filter('HARDWARE');return false;">Hardware</a>
+      <a href="#" onclick="Router.filter('ENERGY');return false;">Energy</a>
+    </div>
+    <div class="nav-actions" id="navActions"></div>
+  </div>
+  <div class="ticker-wrap">
+    <div class="ticker-label">◈ system.log</div>
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+</nav>
+
+<!-- ============ HOME VIEW ============ -->
+<main id="viewHome">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="eyebrow">dispatch 0x41 · updated hourly</div>
+        <h1>Signals from the <em>edge</em> of what ships next.</h1>
+        <p class="lede">protocol/ tracks the technology that's actually leaving the lab — chips, models, reactors, and the rest — filed the day it happens, minus the hype cycle.</p>
+        <div class="hero-cta">
+          <a href="#feed" class="btn btn-primary">Read the feed</a>
+          <button class="btn btn-ghost" onclick="Auth.open('register')">Create an account</button>
+        </div>
+        <div class="hero-stats">
+          <div class="hstat"><b id="statPosts">–</b><span>Dispatches</span></div>
+          <div class="hstat"><b id="statLikes">–</b><span>Reactions</span></div>
+          <div class="hstat"><b id="statComments">–</b><span>Discussions</span></div>
+        </div>
+      </div>
+      <div class="hero-console">
+        <div class="console-bar">
+          <div class="dotc" style="background:#ff5c7a"></div>
+          <div class="dotc" style="background:#ffb238"></div>
+          <div class="dotc" style="background:#3ddc97"></div>
+          <span class="title">backend.sock — live requests</span>
+        </div>
+        <div id="consoleLog"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="feed">
+    <div class="container">
+      <div class="section-head">
+        <h2>Latest dispatches</h2>
+        <div class="filters" id="filterChips"></div>
+      </div>
+      <div class="feed-grid" id="feedGrid"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container foot-inner">
+      <span>protocol/ — a simulated publication. all posts, users and metrics are fake demo data.</span>
+      <span id="footTime">—</span>
+    </div>
+  </footer>
+</main>
+
+<!-- ============ POST VIEW ============ -->
+<main id="viewPost" class="hidden">
+  <div class="post-view" id="postContent"></div>
+</main>
+
+<!-- ============ ADMIN VIEW ============ -->
+<main id="viewAdmin" class="hidden">
+  <div class="admin-wrap">
+    <aside class="admin-side">
+      <div class="admin-side-title">Dashboard</div>
+      <div class="admin-nav" id="adminNav">
+        <button data-tab="overview" onclick="Admin.tab('overview')">◈ Overview</button>
+        <button data-tab="posts" onclick="Admin.tab('posts')">▤ Posts</button>
+        <button data-tab="comments" onclick="Admin.tab('comments')">✎ Comments</button>
+        <button data-tab="users" onclick="Admin.tab('users')">◍ Users</button>
+      </div>
+    </aside>
+    <div class="admin-main" id="adminMain"></div>
+  </div>
+</main>
+
+<!-- ============ AUTH OVERLAY ============ -->
+<div class="overlay" id="authOverlay">
+  <div class="modal" id="authModal"></div>
+</div>
+
+<!-- ============ POST FORM OVERLAY (admin) ============ -->
+<div class="overlay" id="postFormOverlay">
+  <div class="modal wide" id="postFormModal"></div>
+</div>
+
+<div id="toast"><span class="dotok"></span><span id="toastMsg"></span></div>
+
+<script>
+/* =========================================================================
+   FAKE DATABASE — everything below simulates a persistence layer + API.
+   All state lives in memory for this demo session (no localStorage), so a
+   full page refresh resets it back to the seeded dataset.
+   ========================================================================= */
+const DB = {
+  users: [
+    {id:1, name:'Admin', email:'admin@gmail.com', password:'admin123', role:'admin', joined:'2024-01-02'},
+    {id:2, name:'Demo User', email:'user@demo.com', password:'user123', role:'user', joined:'2024-02-11'},
+    {id:3, name:'Maya Chen', email:'maya@proto.dev', password:'x', role:'user', joined:'2024-03-04'},
+    {id:4, name:'Diego Alvarez', email:'diego@proto.dev', password:'x', role:'user', joined:'2024-03-19'},
+  ],
+  nextUserId: 5,
+  posts: [],
+  nextPostId: 1,
+  nextCommentId: 1,
+};
+
+const TAGS = ['AI','HARDWARE','ENERGY','QUANTUM','ROBOTICS','DISPLAYS'];
+
+function seedPosts(){
+  const seed = [
+    {tag:'AI', title:'The Quiet Rise of On-Device AI', img:'https://picsum.photos/seed/onnx-chip/900/560',
+      desc:'Phone-sized chips are now running models that needed a rack two years ago — and nobody had to send your data anywhere to do it.',
+      body:[
+        'A new generation of neural processing units is quietly closing the gap between what used to require a data center and what fits in your pocket. The latest mobile chipsets ship with dedicated matrix engines that can run seven-billion-parameter language models locally, entirely offline, at speeds that feel conversational rather than laggy.',
+        'The shift matters less for benchmark bragging rights and more for what it enables: assistants that work on a plane, translation that never phones home, and a meaningful answer to the privacy question that cloud AI has never fully solved. Battery engineers are the unsung heroes here — inference that used to drain a phone in an hour now sips power thanks to aggressive quantization and sparse computation.',
+        'The catch is model size. Squeezing genuinely useful reasoning into a few gigabytes means aggressive compression, and quality still trails the giant cloud models on anything requiring broad world knowledge. Expect a hybrid future: small local models handling everyday requests instantly, escalating to the cloud only when a question truly needs it.'
+      ]},
+    {tag:'QUANTUM', title:'Quantum Error Correction Crosses a Threshold', img:'https://picsum.photos/seed/qubit-lattice/900/560',
+      desc:'For the first time, adding more physical qubits is making a logical qubit more reliable instead of less — the milestone the whole field has waited a decade for.',
+      body:[
+        'Quantum computing has spent twenty years fighting a cruel irony: every physical qubit you add is another source of noise, so bigger machines often got less reliable, not more. A new class of error-corrected "logical qubits" appears to have finally flipped that curve in the right direction.',
+        'By stitching dozens of noisy physical qubits into a single, redundantly-encoded logical qubit, researchers showed error rates dropping as the code distance increased — precisely the scaling behavior the theory predicted but nobody had cleanly demonstrated below the so-called break-even point.',
+        'This doesn\'t mean useful, fault-tolerant quantum computers are next year\'s product. It means the engineering path to get there is now a scaling problem rather than an open physics question, which is exactly the kind of problem hardware teams know how to grind through.'
+      ]},
+    {tag:'ENERGY', title:'Fusion Ignition Hits Commercial Timelines', img:'https://picsum.photos/seed/fusion-core/900/560',
+      desc:'A private fusion startup says its next reactor is designed to put more energy on the grid than it consumes — not just in a lab pulse, but continuously.',
+      body:[
+        'Ignition experiments have made headlines before, usually with an asterisk: the reactor produced more fusion energy than the laser or magnetic field put directly into the plasma, but far less than the total wall-plug power the facility consumed. The distinction has quietly become the fusion industry\'s least favorite footnote.',
+        'The latest design target is different: a continuously operating tokamak intended to be net-positive against total facility power, not just the instantaneous pulse. That requires solving unglamorous problems — heat extraction, tritium breeding, magnet durability under constant neutron bombardment — that are less exciting than the ignition moment but far more decisive for turning a lab result into a power plant.',
+        'If the timeline holds, first grid contribution is still pegged to the early 2030s. That is a rounding error compared to fusion\'s usual "thirty years away" joke, and it is the first time a serious industrial roadmap has attached real dates to net-positive continuous operation.'
+      ]},
+    {tag:'DISPLAYS', title:'Foldables Grow Up: The Third Generation', img:'https://picsum.photos/seed/fold-display/900/560',
+      desc:'The crease is nearly gone, the hinge finally survives daily use, and foldables are quietly outselling flagship slabs in two major markets.',
+      body:[
+        'The first foldable phones felt like proofs of concept wearing a price tag: visible creases, hinges that collected dust, and glass that scratched if you looked at it wrong. Three hardware generations later, the category has quietly matured into something people actually reach for daily.',
+        'Ultra-thin glass layered with a flexible polymer coating has all but erased the visible crease under normal lighting, and new multi-joint hinges distribute the fold stress across a wider arc, which is the real reason durability numbers have jumped. Manufacturers are now rating these hinges for several hundred thousand folds, comfortably beyond a phone\'s typical service life.',
+        'What\'s more interesting than the hardware is the software finally catching up — apps that intelligently split across the crease instead of just stretching, and multitasking that treats the unfolded screen as a small tablet rather than a giant phone. That software maturity, more than the glass, is what is starting to move sales numbers.'
+      ]},
+    {tag:'ROBOTICS', title:'Autonomous Delivery Robots Learn to Read Curbs', img:'https://picsum.photos/seed/sidewalk-bot/900/560',
+      desc:'Sidewalk robots used to freeze at anything unusual. A new perception stack lets them handle construction cones, loose dogs, and badly parked scooters without calling home for help.',
+      body:[
+        'Sidewalk delivery robots have always had an achilles heel: the long tail of weird urban obstacles that don\'t look like anything in the training data. A stack of moving boxes, a food cart, a dog off its leash — any of it could freeze a robot in place until a remote operator stepped in.',
+        'The newest perception systems lean on general-purpose vision-language models rather than narrow object detectors, which lets the robot reason about a scene in plain terms — "that\'s a delivery cart, it will likely move soon" — instead of failing silently on anything unfamiliar. Remote intervention rates have reportedly dropped by more than half in pilot cities.',
+        'The harder unsolved problem is still social, not technical: how a two-hundred-pound robot should politely negotiate a narrow sidewalk with a stroller, a wheelchair user, and a cyclist all approaching at once. That etiquette layer is where most of the current research effort is now going.'
+      ]},
+    {tag:'HARDWARE', title:'Room-Temperature Superconductors, Take Three', img:'https://picsum.photos/seed/lattice-crystal/900/560',
+      desc:'The third major claim in two years is under replication now — and this time the sample synthesis is simple enough that a dozen independent labs can check it within weeks.',
+      body:[
+        'Room-temperature superconductivity claims have burned the physics community twice in recent memory, both times collapsing under replication attempts. What makes the newest claim worth watching is not the physics, which remains unverified, but the process: the proposed synthesis is simple enough that university labs with modest budgets can attempt it directly, rather than waiting on a single group\'s exotic equipment.',
+        'A dozen independent teams have reportedly begun synthesis attempts within days of the preprint appearing, which is exactly the kind of rapid, distributed scrutiny that was missing from earlier episodes. Early informal reports are mixed — some see hints of the reported resistance drop, others see nothing — which is itself normal for early-stage replication.',
+        'Whatever the outcome, the pattern is a useful one for the field going forward: extraordinary claims paired with dead-simple methods get resolved in weeks instead of years, and that speed may end up mattering more than any single result.'
+      ]},
+  ];
+  seed.forEach((p,i)=>{
+    const likedBy = [];
+    const likeSeed = 40 + Math.floor(Math.random()*300);
+    DB.posts.push({
+      id: DB.nextPostId++,
+      title:p.title, description:p.desc, body:p.body, image:p.img, tag:p.tag,
+      author:'protocol/ staff', date: daysAgo(i*2+1), views: 800+Math.floor(Math.random()*4000),
+      likeSeed: likeSeed, likedBy: [],
+      comments: seedComments(i)
+    });
+  });
+}
+function seedComments(i){
+  const pool = [
+    {uid:3,text:'The battery-life angle is underrated here — that\'s the actual unlock for daily use.'},
+    {uid:4,text:'Curious how this holds up outside pilot cities once weather gets involved.'},
+    {uid:3,text:'Skeptical until I see a second lab confirm it, but the methodology sounds sane.'},
+  ];
+  const n = i%3===0?2:(i%2===0?1:0);
+  const out=[];
+  for(let k=0;k<n;k++){
+    const c = pool[(i+k)%pool.length];
+    const u = DB.users.find(u=>u.id===c.uid);
+    out.push({id:DB.nextCommentId++, userId:u.id, name:u.name, text:c.text, date:daysAgo(i)});
+  }
+  return out;
+}
+function daysAgo(n){
+  const d = new Date(); d.setDate(d.getDate()-n);
+  return d.toISOString().slice(0,10);
+}
+function fmtDate(iso){
+  return new Date(iso+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+seedPosts();
+
+/* =========================================================================
+   SESSION — in-memory only, resets on refresh (no localStorage per policy)
+   ========================================================================= */
+const Session = { user: null };
+
+/* =========================================================================
+   FAKE API LAYER — wraps DB access in artificial latency + logs like a
+   real backend would, so every action shows up in the terminal ticker.
+   ========================================================================= */
+function delay(ms){ return new Promise(res=>setTimeout(res,ms)); }
+function randLatency(){ return 60 + Math.floor(Math.random()*180); }
+
+const api = {
+  async login(email, password){
+    const ms = randLatency(); await delay(ms);
+    const user = DB.users.find(u=>u.email.toLowerCase()===email.toLowerCase() && u.password===password);
+    if(!user){ Log.push('POST','/api/auth/login', 401, ms); return {ok:false, error:'Incorrect email or password.'}; }
+    Log.push('POST','/api/auth/login', 200, ms);
+    return {ok:true, user};
+  },
+  async register(name, email, password){
+    const ms = randLatency(); await delay(ms);
+    if(DB.users.some(u=>u.email.toLowerCase()===email.toLowerCase())){
+      Log.push('POST','/api/auth/register', 409, ms);
+      return {ok:false, error:'An account with that email already exists.'};
+    }
+    const user = {id:DB.nextUserId++, name, email, password, role:'user', joined:new Date().toISOString().slice(0,10)};
+    DB.users.push(user);
+    Log.push('POST','/api/auth/register', 201, ms);
+    return {ok:true, user};
+  },
+  async getPosts(){
+    const ms = randLatency(); await delay(ms);
+    Log.push('GET','/api/posts', 200, ms);
+    return DB.posts.slice().sort((a,b)=> b.id-a.id);
+  },
+  async likeToggle(postId, userId){
+    const ms = randLatency(); await delay(ms);
+    const post = DB.posts.find(p=>p.id===postId);
+    const idx = post.likedBy.indexOf(userId);
+    if(idx>-1) post.likedBy.splice(idx,1); else post.likedBy.push(userId);
+    Log.push('POST', `/api/posts/${postId}/like`, 200, ms);
+    return {ok:true, liked: idx===-1, count: post.likeSeed+post.likedBy.length};
+  },
+  async addComment(postId, userId, text){
+    const ms = randLatency(); await delay(ms);
+    const post = DB.posts.find(p=>p.id===postId);
+    const user = DB.users.find(u=>u.id===userId);
+    const c = {id:DB.nextCommentId++, userId, name:user.name, text, date:new Date().toISOString().slice(0,10)};
+    post.comments.push(c);
+    Log.push('POST', `/api/posts/${postId}/comments`, 201, ms);
+    return {ok:true, comment:c};
+  },
+  async deleteComment(postId, commentId){
+    const ms = randLatency(); await delay(ms);
+    const post = DB.posts.find(p=>p.id===postId);
+    post.comments = post.comments.filter(c=>c.id!==commentId);
+    Log.push('DELETE', `/api/posts/${postId}/comments/${commentId}`, 204, ms);
+    return {ok:true};
+  },
+  async createPost(data){
+    const ms = randLatency(); await delay(ms);
+    const post = {id:DB.nextPostId++, ...data, author:'Admin', date:new Date().toISOString().slice(0,10),
+      views:0, likeSeed:0, likedBy:[], comments:[], body:[data.description]};
+    DB.posts.unshift(post);
+    Log.push('POST','/api/posts', 201, ms, true);
+    return {ok:true, post};
+  },
+  async updatePost(id, data){
+    const ms = randLatency(); await delay(ms);
+    const post = DB.posts.find(p=>p.id===id);
+    Object.assign(post, data);
+    Log.push('PATCH', `/api/posts/${id}`, 200, ms, true);
+    return {ok:true, post};
+  },
+  async deletePost(id){
+    const ms = randLatency(); await delay(ms);
+    DB.posts = DB.posts.filter(p=>p.id!==id);
+    Log.push('DELETE', `/api/posts/${id}`, 204, ms, true);
+    return {ok:true};
+  },
+  async deleteUser(id){
+    const ms = randLatency(); await delay(ms);
+    DB.users = DB.users.filter(u=>u.id!==id);
+    Log.push('DELETE', `/api/users/${id}`, 204, ms, true);
+    return {ok:true};
+  }
+};
+
+/* =========================================================================
+   TICKER / CONSOLE LOG — the signature UI element tying the whole "this
+   looks like a real backend" premise together.
+   ========================================================================= */
+const Log = {
+  lines: [],
+  push(method, path, code, ms, isAdmin){
+    const time = new Date().toLocaleTimeString('en-US',{hour12:false});
+    this.lines.unshift({method, path, code, ms, time, isAdmin});
+    if(this.lines.length>40) this.lines.pop();
+    this.renderConsole();
+    this.renderTicker();
+  },
+  renderConsole(){
+    const el = document.getElementById('consoleLog');
+    if(!el) return;
+    el.innerHTML = this.lines.slice(0,12).map(l=>{
+      const cls = l.code<400 ? 'ok':'err';
+      return `<div class="line ${cls}"><span class="ts">${l.time}</span><span>${l.method}</span><span style="color:#c7cce0">${l.path}</span><span class="code">${l.code}</span><span>${l.ms}ms</span></div>`;
+    }).join('');
+  },
+  renderTicker(){
+    const el = document.getElementById('tickerTrack');
+    if(!el) return;
+    const items = this.lines.slice(0,20);
+    const html = items.map(l=>{
+      const cls = l.isAdmin ? 't-post' : 't-ok';
+      return `<span><span class="${cls}">●</span> ${l.time} ${l.method} ${l.path} → ${l.code} (${l.ms}ms)</span>`;
+    }).join('');
+    el.innerHTML = html + html; // duplicate for seamless scroll
+  }
+};
+// background ambient fake traffic
+const AMBIENT_PATHS = ['/api/posts','/api/posts/3/comments','/api/auth/session','/api/posts/1/like','/api/metrics','/api/posts/5','/api/users/me'];
+setInterval(()=>{
+  const p = AMBIENT_PATHS[Math.floor(Math.random()*AMBIENT_PATHS.length)];
+  Log.push('GET', p, 200, 30+Math.floor(Math.random()*90));
+}, 4200);
+
+/* =========================================================================
+   UI HELPERS
+   ========================================================================= */
+function toast(msg){
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._h);
+  t._h = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+function initials(name){ return name.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* =========================================================================
+   NAV RENDERING
+   ========================================================================= */
+function renderNav(){
+  const el = document.getElementById('navActions');
+  if(!Session.user){
+    el.innerHTML = `
+      <button class="btn btn-ghost" onclick="Auth.open('login')"><span class="txt">Log in</span></button>
+      <button class="btn btn-primary" onclick="Auth.open('register')"><span class="txt">Register</span></button>`;
+    return;
+  }
+  const u = Session.user;
+  el.innerHTML = `
+    <div class="user-chip" onclick="toggleDropdown()">
+      <div class="avatar">${initials(u.name)}</div>
+      <span class="txt">${u.name.split(' ')[0]}</span>
+      <div class="dropdown" id="userDropdown">
+        <div style="padding:8px 10px;font-size:12px;color:var(--text-faint);">${u.email}</div>
+        <hr>
+        ${u.role==='admin' ? `<button onclick="Router.admin()">◈ Admin dashboard</button>` : ''}
+        <button onclick="doLogout()">⎋ Log out</button>
+      </div>
+    </div>`;
+}
+function toggleDropdown(e){
+  const d = document.getElementById('userDropdown');
+  d.classList.toggle('open');
+  document.addEventListener('click', function h(ev){
+    if(!ev.target.closest('.user-chip')){ d.classList.remove('open'); document.removeEventListener('click',h); }
+  });
+}
+function doLogout(){
+  Session.user = null;
+  toast('Logged out');
+  renderNav();
+  Router.home();
+}
+document.getElementById('hamburgerBtn').addEventListener('click', ()=>{
+  const links = document.getElementById('navLinks');
+  links.style.display = links.style.display==='flex' ? 'none' : 'flex';
+  links.style.flexDirection='column'; links.style.position='absolute'; links.style.top='64px'; links.style.left='0';
+  links.style.right='0'; links.style.background='var(--bg-elevated)'; links.style.padding='16px 24px'; links.style.borderBottom='1px solid var(--border-soft)';
+});
+
+/* =========================================================================
+   ROUTER
+   ========================================================================= */
+let currentFilter = null;
+const Router = {
+  async home(){
+    currentFilter = null;
+    show('viewHome');
+    await Feed.load();
+  },
+  async filter(tag){
+    currentFilter = tag;
+    show('viewHome');
+    await Feed.load();
+    window.scrollTo({top:document.getElementById('feed').offsetTop-80, behavior:'smooth'});
+  },
+  async post(id){
+    show('viewPost');
+    await PostView.load(id);
+    window.scrollTo(0,0);
+  },
+  admin(){
+    if(!Session.user || Session.user.role!=='admin'){ toast('Admin access required'); return; }
+    show('viewAdmin');
+    Admin.tab('overview');
+  }
+};
+function show(id){
+  ['viewHome','viewPost','viewAdmin'].forEach(v=>{
+    document.getElementById(v).classList.toggle('hidden', v!==id);
+  });
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+}
+
+/* =========================================================================
+   FEED
+   ========================================================================= */
+const Feed = {
+  async load(){
+    const posts = await api.getPosts();
+    const list = currentFilter ? posts.filter(p=>p.tag===currentFilter) : posts;
+    document.getElementById('statPosts').textContent = posts.length;
+    document.getElementById('statLikes').textContent = posts.reduce((s,p)=>s+p.likeSeed+p.likedBy.length,0).toLocaleString();
+    document.getElementById('statComments').textContent = posts.reduce((s,p)=>s+p.comments.length,0);
+    document.getElementById('footTime').textContent = 'rendered ' + new Date().toLocaleTimeString('en-US',{hour12:false});
+
+    const chipsEl = document.getElementById('filterChips');
+    chipsEl.innerHTML = ['ALL',...TAGS].map(t=>{
+      const active = (t==='ALL' && !currentFilter) || t===currentFilter;
+      return `<button class="chip ${active?'active':''}" onclick="Router.filter(${t==='ALL'?'null':`'${t}'`})">${t}</button>`;
+    }).join('');
+
+    const grid = document.getElementById('feedGrid');
+    if(list.length===0){
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="big">∅</div>No dispatches match this filter yet.</div>`;
+      return;
+    }
+    grid.innerHTML = list.map(p=>{
+      const liked = Session.user && p.likedBy.includes(Session.user.id);
+      const likeCount = p.likeSeed + p.likedBy.length;
+      return `
+      <article class="card">
+        <a href="#" onclick="Router.post(${p.id});return false;">
+          <div class="card-img"><span class="card-tag">${p.tag}</span><img src="${p.image}" alt="${escapeHtml(p.title)}" loading="lazy"></div>
+        </a>
+        <div class="card-body">
+          <div class="card-meta"><span>${fmtDate(p.date)}</span><span>·</span><span>${p.views.toLocaleString()} views</span></div>
+          <a href="#" onclick="Router.post(${p.id});return false;"><h3>${escapeHtml(p.title)}</h3></a>
+          <p>${escapeHtml(p.description)}</p>
+          <div class="card-foot">
+            <div class="card-actions">
+              <button class="icon-btn ${liked?'liked':''}" onclick="Feed.toggleLike(event,${p.id})">${heartSvg()} ${likeCount}</button>
+              <button class="icon-btn" onclick="Router.post(${p.id})">${commentSvg()} ${p.comments.length}</button>
+            </div>
+            <button class="icon-btn" onclick="Feed.share(event,'${p.id}','${escapeHtml(p.title).replace(/'/g,"\\'")}')">${shareSvg()}</button>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+  },
+  async toggleLike(e, postId){
+    e.preventDefault(); e.stopPropagation();
+    if(!Session.user){ Auth.open('login'); toast('Log in to react to a post'); return; }
+    await api.likeToggle(postId, Session.user.id);
+    this.load();
+  },
+  share(e, id, title){
+    e.preventDefault(); e.stopPropagation();
+    const url = location.href.split('#')[0] + '#post-' + id;
+    if(navigator.clipboard){ navigator.clipboard.writeText(url).catch(()=>{}); }
+    toast('Link copied — "'+title+'"');
+  }
+};
+function heartSvg(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>`;}
+function commentSvg(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`;}
+function shareSvg(){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>`;}
+
+/* =========================================================================
+   POST DETAIL VIEW
+   ========================================================================= */
+const PostView = {
+  currentId: null,
+  async load(id){
+    this.currentId = id;
+    const posts = await api.getPosts();
+    const p = posts.find(x=>x.id===id);
+    if(!p){ document.getElementById('postContent').innerHTML = '<p>Post not found.</p>'; return; }
+    p.views++;
+    const liked = Session.user && p.likedBy.includes(Session.user.id);
+    const likeCount = p.likeSeed + p.likedBy.length;
+
+    document.getElementById('postContent').innerHTML = `
+      <a href="#" class="back-link" onclick="Router.home();return false;">← Back to feed</a>
+      <div class="eyebrow">${p.tag}</div>
+      <h1>${escapeHtml(p.title)}</h1>
+      <div class="post-meta-row">
+        <span>${p.author}</span><div class="divider"></div><span>${fmtDate(p.date)}</span>
+        <div class="divider"></div><span>${Math.max(2,Math.round(p.body.join(' ').split(' ').length/200))} min read</span>
+        <div class="divider"></div><span>${p.views.toLocaleString()} views</span>
+      </div>
+      <div class="post-hero-img"><img src="${p.image}" alt="${escapeHtml(p.title)}"></div>
+      <div class="post-body">${p.body.map(par=>`<p>${escapeHtml(par)}</p>`).join('')}</div>
+      <div class="post-actions-bar">
+        <button class="pab-btn ${liked?'liked':''}" id="pabLike" onclick="PostView.toggleLike(${p.id})">${heartSvg()} <span id="pabLikeCount">${likeCount}</span> Like</button>
+        <div style="position:relative">
+          <button class="pab-btn" onclick="PostView.toggleShare(event)">${shareSvg()} Share</button>
+          <div class="share-pop" id="sharePop">
+            <button onclick="PostView.copyLink(${p.id},'${escapeHtml(p.title).replace(/'/g,"\\'")}')">🔗 Copy link</button>
+            <button onclick="toast('Shared to X (simulated)')">𝕏 Share to X</button>
+            <button onclick="toast('Shared to LinkedIn (simulated)')">in Share to LinkedIn</button>
+          </div>
+        </div>
+        <div class="pab-btn" style="pointer-events:none">${commentSvg()} ${p.comments.length} comments</div>
+      </div>
+      <div class="comments-block">
+        <h3>Discussion</h3>
+        <div id="commentFormArea"></div>
+        <div id="commentsList"></div>
+      </div>`;
+    this.renderCommentForm(p);
+    this.renderComments(p);
+  },
+  renderCommentForm(p){
+    const el = document.getElementById('commentFormArea');
+    if(Session.user){
+      el.innerHTML = `
+        <div class="comment-form">
+          <div class="avatar">${initials(Session.user.name)}</div>
+          <textarea id="commentInput" placeholder="Share a thought on this dispatch..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin:-14px 0 26px;">
+          <button class="btn btn-primary btn-sm" onclick="PostView.submitComment(${p.id})">Post comment</button>
+        </div>`;
+    } else {
+      el.innerHTML = `<div class="comment-locked">You need an account to join the discussion. <a href="#" onclick="Auth.open('login');return false;">Log in</a> or <a href="#" onclick="Auth.open('register');return false;">register</a> to comment.</div>`;
+    }
+  },
+  renderComments(p){
+    const el = document.getElementById('commentsList');
+    if(p.comments.length===0){ el.innerHTML = `<div class="empty-state"><div class="big">💬</div>No comments yet — be the first to weigh in.</div>`; return; }
+    el.innerHTML = p.comments.slice().reverse().map(c=>{
+      const canDelete = Session.user && (Session.user.role==='admin' || Session.user.id===c.userId);
+      return `
+      <div class="comment">
+        <div class="avatar">${initials(c.name)}</div>
+        <div class="comment-content">
+          <div class="comment-head"><b>${escapeHtml(c.name)}</b><span>${fmtDate(c.date)}</span>${canDelete?`<button class="comment-del" onclick="PostView.deleteComment(${p.id},${c.id})">delete</button>`:''}</div>
+          <p>${escapeHtml(c.text)}</p>
+        </div>
+      </div>`;
+    }).join('');
+  },
+  async submitComment(postId){
+    const input = document.getElementById('commentInput');
+    const text = input.value.trim();
+    if(!text){ toast('Write something first'); return; }
+    await api.addComment(postId, Session.user.id, text);
+    input.value='';
+    this.load(postId);
+  },
+  async deleteComment(postId, commentId){
+    await api.deleteComment(postId, commentId);
+    this.load(postId);
+  },
+  async toggleLike(postId){
+    if(!Session.user){ Auth.open('login'); toast('Log in to react to a post'); return; }
+    const r = await api.likeToggle(postId, Session.user.id);
+    document.getElementById('pabLike').classList.toggle('liked', r.liked);
+    document.getElementById('pabLikeCount').textContent = r.count;
+  },
+  toggleShare(e){ e.stopPropagation(); document.getElementById('sharePop').classList.toggle('open'); },
+  copyLink(id,title){
+    const url = location.href.split('#')[0] + '#post-' + id;
+    if(navigator.clipboard){ navigator.clipboard.writeText(url).catch(()=>{}); }
+    toast('Link copied — "'+title+'"');
+    document.getElementById('sharePop').classList.remove('open');
+  }
+};
+document.addEventListener('click', (e)=>{
+  const pop = document.getElementById('sharePop');
+  if(pop && !e.target.closest('.pab-btn') && !e.target.closest('.share-pop')) pop.classList.remove('open');
+});
+
+/* =========================================================================
+   AUTH — login / register modal
+   ========================================================================= */
+const Auth = {
+  open(mode){
+    document.getElementById('authOverlay').classList.add('open');
+    this.render(mode);
+  },
+  close(){ document.getElementById('authOverlay').classList.remove('open'); },
+  render(mode){
+    const el = document.getElementById('authModal');
+    if(mode==='login'){
+      el.innerHTML = `
+        <button class="modal-close" onclick="Auth.close()">×</button>
+        <h2>Welcome back</h2>
+        <div class="sub">Log in to like, comment, and follow dispatches.</div>
+        <div class="form-err" id="authErr"></div>
+        <div class="field"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com" autocomplete="username"></div>
+        <div class="field"><label>Password</label><input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password"></div>
+        <button class="btn btn-primary" style="width:100%" onclick="Auth.doLogin()">Log in</button>
+        <div class="modal-foot">No account? <a href="#" onclick="Auth.render('register');return false;">Register</a></div>
+        <div class="demo-box"><b>Demo admin</b> — admin@gmail.com / admin123<br><b>Demo user</b> — user@demo.com / user123</div>`;
+      document.getElementById('loginPassword').addEventListener('keydown', e=>{ if(e.key==='Enter') Auth.doLogin(); });
+    } else {
+      el.innerHTML = `
+        <button class="modal-close" onclick="Auth.close()">×</button>
+        <h2>Create your account</h2>
+        <div class="sub">Join the discussion on protocol/.</div>
+        <div class="form-err" id="authErr"></div>
+        <div class="field"><label>Name</label><input type="text" id="regName" placeholder="Ada Lovelace"></div>
+        <div class="field"><label>Email</label><input type="email" id="regEmail" placeholder="you@example.com" autocomplete="username"></div>
+        <div class="field"><label>Password</label><input type="password" id="regPassword" placeholder="At least 6 characters" autocomplete="new-password"></div>
+        <button class="btn btn-primary" style="width:100%" onclick="Auth.doRegister()">Create account</button>
+        <div class="modal-foot">Already have an account? <a href="#" onclick="Auth.render('login');return false;">Log in</a></div>`;
+    }
+  },
+  showErr(msg){
+    const e = document.getElementById('authErr');
+    e.textContent = msg; e.classList.add('show');
+  },
+  async doLogin(){
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    if(!email || !password){ this.showErr('Enter both email and password.'); return; }
+    const r = await api.login(email, password);
+    if(!r.ok){ this.showErr(r.error); return; }
+    Session.user = r.user;
+    this.close();
+    renderNav();
+    toast('Welcome back, '+r.user.name.split(' ')[0]);
+    if(document.getElementById('viewPost').classList.contains('hidden')===false && PostView.currentId){
+      PostView.load(PostView.currentId);
+    }
+  },
+  async doRegister(){
+    const name = document.getElementById('regName').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    if(!name || !email || !password){ this.showErr('All fields are required.'); return; }
+    if(password.length<6){ this.showErr('Password must be at least 6 characters.'); return; }
+    const r = await api.register(name, email, password);
+    if(!r.ok){ this.showErr(r.error); return; }
+    Session.user = r.user;
+    this.close();
+    renderNav();
+    toast('Account created — welcome, '+name.split(' ')[0]);
+  }
+};
+
+/* =========================================================================
+   ADMIN DASHBOARD
+   ========================================================================= */
+const Admin = {
+  currentTab: 'overview',
+  async tab(name){
+    this.currentTab = name;
+    document.querySelectorAll('#adminNav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+    const main = document.getElementById('adminMain');
+    if(name==='overview') return this.renderOverview();
+    if(name==='posts') return this.renderPosts();
+    if(name==='comments') return this.renderComments();
+    if(name==='users') return this.renderUsers();
+  },
+  async renderOverview(){
+    const posts = await api.getPosts();
+    const totalLikes = posts.reduce((s,p)=>s+p.likeSeed+p.likedBy.length,0);
+    const totalComments = posts.reduce((s,p)=>s+p.comments.length,0);
+    document.getElementById('adminMain').innerHTML = `
+      <div class="admin-head"><h2>Overview</h2></div>
+      <div class="stat-grid">
+        <div class="stat-card"><div class="lab">Total posts</div><b>${posts.length}</b></div>
+        <div class="stat-card"><div class="lab">Total users</div><b>${DB.users.length}</b></div>
+        <div class="stat-card"><div class="lab">Total reactions</div><b>${totalLikes.toLocaleString()}</b></div>
+        <div class="stat-card"><div class="lab">Total comments</div><b>${totalComments}</b></div>
+      </div>
+      <div class="table-wrap">
+        <table><thead><tr><th>Dispatch</th><th>Tag</th><th>Views</th><th>Likes</th><th>Comments</th></tr></thead>
+        <tbody>${posts.slice(0,6).map(p=>`
+          <tr><td class="td-truncate">${escapeHtml(p.title)}</td><td>${p.tag}</td><td>${p.views.toLocaleString()}</td><td>${p.likeSeed+p.likedBy.length}</td><td>${p.comments.length}</td></tr>
+        `).join('')}</tbody></table>
+      </div>`;
+  },
+  async renderPosts(){
+    const posts = await api.getPosts();
+    document.getElementById('adminMain').innerHTML = `
+      <div class="admin-head"><h2>Posts</h2><button class="btn btn-primary btn-sm" onclick="PostForm.open()">+ New post</button></div>
+      <div class="table-wrap"><table><thead><tr><th></th><th>Title</th><th>Tag</th><th>Date</th><th>Likes</th><th>Comments</th><th></th></tr></thead>
+      <tbody>${posts.map(p=>`
+        <tr>
+          <td><img class="row-thumb" src="${p.image}"></td>
+          <td class="td-truncate">${escapeHtml(p.title)}</td>
+          <td>${p.tag}</td>
+          <td>${fmtDate(p.date)}</td>
+          <td>${p.likeSeed+p.likedBy.length}</td>
+          <td>${p.comments.length}</td>
+          <td><div class="row-actions">
+            <button class="btn btn-ghost btn-sm" onclick="PostForm.open(${p.id})">Edit</button>
+            <button class="btn btn-danger btn-sm" onclick="Admin.deletePost(${p.id})">Delete</button>
+          </div></td>
+        </tr>`).join('')}</tbody></table></div>`;
+  },
+  async deletePost(id){
+    if(!confirm('Delete this post permanently?')) return;
+    await api.deletePost(id);
+    toast('Post deleted');
+    this.renderPosts();
+  },
+  async renderComments(){
+    const posts = await api.getPosts();
+    const rows = [];
+    posts.forEach(p=>p.comments.forEach(c=>rows.push({...c, postId:p.id, postTitle:p.title})));
+    rows.sort((a,b)=> b.date.localeCompare(a.date));
+    document.getElementById('adminMain').innerHTML = `
+      <div class="admin-head"><h2>Comments</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>Author</th><th>Comment</th><th>On post</th><th>Date</th><th></th></tr></thead>
+      <tbody>${rows.length? rows.map(c=>`
+        <tr>
+          <td>${escapeHtml(c.name)}</td>
+          <td class="td-truncate">${escapeHtml(c.text)}</td>
+          <td class="td-truncate">${escapeHtml(c.postTitle)}</td>
+          <td>${fmtDate(c.date)}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="Admin.deleteComment(${c.postId},${c.id})">Remove</button></td>
+        </tr>`).join('') : `<tr><td colspan="5"><div class="empty-state">No comments yet.</div></td></tr>`}</tbody></table></div>`;
+  },
+  async deleteComment(postId, commentId){
+    await api.deleteComment(postId, commentId);
+    toast('Comment removed');
+    this.renderComments();
+  },
+  renderUsers(){
+    document.getElementById('adminMain').innerHTML = `
+      <div class="admin-head"><h2>Users</h2></div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th></th></tr></thead>
+      <tbody>${DB.users.map(u=>`
+        <tr>
+          <td>${escapeHtml(u.name)}</td>
+          <td>${escapeHtml(u.email)}</td>
+          <td><span class="pill ${u.role}">${u.role}</span></td>
+          <td>${fmtDate(u.joined)}</td>
+          <td>${u.role!=='admin' ? `<button class="btn btn-danger btn-sm" onclick="Admin.deleteUser(${u.id})">Remove</button>` : '<span style="color:var(--text-faint);font-size:12px">protected</span>'}</td>
+        </tr>`).join('')}</tbody></table></div>`;
+  },
+  async deleteUser(id){
+    if(!confirm('Remove this user account?')) return;
+    await api.deleteUser(id);
+    toast('User removed');
+    this.renderUsers();
+  }
+};
+
+/* Post create/edit form */
+const PostForm = {
+  editingId: null,
+  open(id){
+    this.editingId = id || null;
+    const post = id ? DB.posts.find(p=>p.id===id) : null;
+    const el = document.getElementById('postFormModal');
+    el.innerHTML = `
+      <button class="modal-close" onclick="PostForm.close()">×</button>
+      <h2>${post ? 'Edit post' : 'New post'}</h2>
+      <div class="sub">${post ? 'Update this dispatch.' : 'Publish a new dispatch to the feed.'}</div>
+      <div class="form-err" id="postFormErr"></div>
+      <div class="field"><label>Title</label><input type="text" id="pfTitle" value="${post?escapeHtml(post.title):''}" placeholder="e.g. Neural interfaces leave the lab"></div>
+      <div class="grid2">
+        <div class="field"><label>Tag</label>
+          <select id="pfTag">${TAGS.map(t=>`<option ${post&&post.tag===t?'selected':''}>${t}</option>`).join('')}</select>
+        </div>
+        <div class="field"><label>Image URL</label><input type="text" id="pfImage" value="${post?post.image:'https://picsum.photos/seed/new-post/900/560'}"></div>
+      </div>
+      <div class="field"><label>Description / summary</label><textarea id="pfDesc" rows="3" placeholder="One or two sentence summary shown on the card">${post?escapeHtml(post.description):''}</textarea></div>
+      <div class="field"><label>Full body (one paragraph per line)</label><textarea id="pfBody" rows="5" placeholder="Write the full article...">${post?post.body.map(escapeHtml).join('\\n'):''}</textarea></div>
+      <button class="btn btn-primary" style="width:100%" onclick="PostForm.save()">${post?'Save changes':'Publish post'}</button>`;
+    document.getElementById('postFormOverlay').classList.add('open');
+  },
+  close(){ document.getElementById('postFormOverlay').classList.remove('open'); },
+  async save(){
+    const title = document.getElementById('pfTitle').value.trim();
+    const tag = document.getElementById('pfTag').value;
+    const image = document.getElementById('pfImage').value.trim();
+    const description = document.getElementById('pfDesc').value.trim();
+    const bodyRaw = document.getElementById('pfBody').value.trim();
+    if(!title || !description || !image){
+      const e = document.getElementById('postFormErr'); e.textContent='Title, image, and description are required.'; e.classList.add('show'); return;
+    }
+    const body = bodyRaw ? bodyRaw.split('\n').filter(Boolean) : [description];
+    const data = {title, tag, image, description, body};
+    if(this.editingId){ await api.updatePost(this.editingId, data); toast('Post updated'); }
+    else { await api.createPost(data); toast('Post published'); }
+    this.close();
+    Admin.renderPosts();
+  }
+};
+
+/* =========================================================================
+   BOOT
+   ========================================================================= */
+renderNav();
+Log.push('GET','/api/posts',200,94);
+Log.push('GET','/api/auth/session',200,41);
+Router.home();
+</script>
+</body>
+</html>
+
